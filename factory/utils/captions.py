@@ -11,13 +11,12 @@ def _norm(word: str) -> str:
 
 
 def _ts(seconds: float) -> str:
-    """ASS timestamp: H:MM:SS.cs"""
-    if seconds < 0:
-        seconds = 0
-    h = int(seconds // 3600)
-    m = int((seconds % 3600) // 60)
-    s = seconds % 60
-    return f"{h}:{m:02d}:{s:05.2f}"
+    """Round once, then carry whole centiseconds into minutes and hours."""
+    total = round(max(seconds, 0) * 100)
+    hours, remainder = divmod(total, 360000)
+    minutes, remainder = divmod(remainder, 6000)
+    whole, fraction = divmod(remainder, 100)
+    return f"{hours}:{minutes:02d}:{whole:02d}.{fraction:02d}"
 
 
 def build_ass(words: list[dict], clip_start: float, clip_end: float,
